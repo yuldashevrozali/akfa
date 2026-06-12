@@ -4,6 +4,7 @@ import type { OrderStatus, DeliveryStatus } from '@/types'
 export interface OrderDocument extends Document {
   orderNumber: string
   customer: Types.ObjectId
+  saleType: 'ulgurji' | 'chakana'
   doorType: string
   width: number
   height: number
@@ -27,7 +28,8 @@ export interface OrderDocument extends Document {
 const OrderSchema = new Schema<OrderDocument>(
   {
     orderNumber: { type: String, unique: true },
-    customer: { type: Schema.Types.ObjectId, ref: 'Customer', required: true },
+    customer: { type: Schema.Types.ObjectId, ref: 'Customer', required: false },
+    saleType: { type: String, enum: ['ulgurji', 'chakana'], default: 'chakana' },
     doorType: { type: String, required: true, trim: true },
     width: { type: Number, required: true, min: 0 },
     height: { type: Number, required: true, min: 0 },

@@ -16,10 +16,12 @@ export async function GET(req: NextRequest) {
     const page = parseInt(searchParams.get('page') ?? '1')
     const limit = parseInt(searchParams.get('limit') ?? '20')
     const status = searchParams.get('status')
+    const saleType = searchParams.get('saleType')
     const search = searchParams.get('search') ?? ''
 
     const filter: Record<string, unknown> = {}
     if (status) filter.status = status
+    if (saleType) filter.saleType = saleType
     if (search) {
       filter.$or = [
         { orderNumber: { $regex: search, $options: 'i' } },
@@ -69,9 +71,11 @@ export async function POST(req: NextRequest) {
       createdBy: session!.user.id,
     })
 
-    await Customer.findByIdAndUpdate(body.customer, {
-      $inc: { totalOrders: 1, totalDebt: remainingDebt },
-    })
+    if (body.customer) {
+      await Customer.findByIdAndUpdate(body.customer, {
+        $inc: { totalOrders: 1, totalDebt: remainingDebt },
+      })
+    }
 
     const populated = await Order.findById(order._id)
       .populate('customer', 'name phone')

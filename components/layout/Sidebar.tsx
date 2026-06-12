@@ -14,7 +14,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { href: '/dashboard', label: 'Bosh sahifa', icon: '📊' },
-  { href: '/orders', label: 'Buyurtmalar', icon: '📋' },
+  { href: '/orders', label: 'Savdo', icon: '🛒' },
   { href: '/customers', label: 'Mijozlar', icon: '👥' },
   { href: '/production', label: 'Ishlab chiqarish', icon: '🏭' },
   { href: '/payments', label: "To'lovlar", icon: '💰', roles: ['admin', 'manager', 'accountant'] },

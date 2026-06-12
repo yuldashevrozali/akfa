@@ -16,6 +16,7 @@ interface User {
 
 interface OrderFormData {
   customer: string
+  saleType: 'ulgurji' | 'chakana'
   doorType: string
   width: number
   height: number
@@ -45,6 +46,7 @@ export default function OrderForm({ onSubmit, onCancel, initialData, loading }: 
   const [masters, setMasters] = useState<User[]>([])
   const [formData, setFormData] = useState<OrderFormData>({
     customer: initialData?.customer ?? '',
+    saleType: initialData?.saleType ?? 'chakana',
     doorType: initialData?.doorType ?? 'MDF Eshik',
     width: initialData?.width ?? 90,
     height: initialData?.height ?? 200,
@@ -88,12 +90,39 @@ export default function OrderForm({ onSubmit, onCancel, initialData, loading }: 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Savdo turi */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">Savdo turi *</label>
+        <div className="flex gap-3">
+          {([
+            { value: 'chakana', label: '🏪 Chakana', desc: 'Yakka shaxs' },
+            { value: 'ulgurji', label: '🏭 Ulgurji', desc: 'Katta miqdor' },
+          ] as const).map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => setFormData((prev) => ({ ...prev, saleType: t.value }))}
+              className={`flex-1 py-3 px-4 rounded-xl border-2 text-sm font-medium transition-all text-left ${
+                formData.saleType === t.value
+                  ? t.value === 'ulgurji'
+                    ? 'border-purple-500 bg-purple-50 text-purple-700'
+                    : 'border-blue-500 bg-blue-50 text-blue-700'
+                  : 'border-gray-200 text-gray-600 hover:border-gray-300'
+              }`}
+            >
+              <div>{t.label}</div>
+              <div className="text-xs font-normal opacity-70 mt-0.5">{t.desc}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Mijoz *</label>
-          <select name="customer" value={formData.customer} onChange={handleChange} required
+          <label className="block text-sm font-medium text-gray-700 mb-1">Mijoz <span className="text-gray-400 font-normal text-xs">(ixtiyoriy)</span></label>
+          <select name="customer" value={formData.customer} onChange={handleChange}
             className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="">Mijozni tanlang</option>
+            <option value="">Mijozni tanlang (ixtiyoriy)</option>
             {customers.map((c) => (
               <option key={c._id} value={c._id}>{c.name} - {c.phone}</option>
             ))}

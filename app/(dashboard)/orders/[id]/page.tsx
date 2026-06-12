@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
+import ReceiptModal from '@/components/orders/ReceiptModal'
 import { OrderStatusBadge } from '@/components/shared/Badge'
 import { formatCurrency, formatDate, getOrderStatusLabel } from '@/lib/utils'
 import LoadingSpinner from '@/components/shared/LoadingSpinner'
@@ -11,6 +12,7 @@ interface Order {
   _id: string
   orderNumber: string
   customer: { _id: string; name: string; phone: string; email?: string; address?: string }
+  saleType?: 'ulgurji' | 'chakana'
   doorType: string
   width: number
   height: number
@@ -40,6 +42,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const [order, setOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState(false)
+  const [showReceipt, setShowReceipt] = useState(false)
 
   useEffect(() => {
     fetch(`/api/orders/${id}`)
@@ -65,7 +68,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div>
-      <Header title={`Buyurtma: ${order.orderNumber}`} subtitle={`Yaratildi: ${formatDate(order.createdAt)}`}>
+      <Header title={`Savdo: ${order.orderNumber}`} subtitle={`Yaratildi: ${formatDate(order.createdAt)}`}>
+        <button onClick={() => setShowReceipt(true)} className="px-4 py-2 bg-gray-900 text-white text-sm rounded-xl hover:bg-gray-800">
+          🧾 Chek
+        </button>
         <button onClick={() => router.back()} className="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-xl hover:bg-gray-50">
           ← Orqaga
         </button>
@@ -74,7 +80,18 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-5">
           <div className="bg-white rounded-2xl border border-gray-100 p-6">
-            <h2 className="font-semibold text-gray-900 mb-4">Buyurtma ma&apos;lumotlari</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-semibold text-gray-900">Savdo ma&apos;lumotlari</h2>
+              {order.saleType && (
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  order.saleType === 'ulgurji'
+                    ? 'bg-purple-100 text-purple-700'
+                    : 'bg-blue-100 text-blue-700'
+                }`}>
+                  {order.saleType === 'ulgurji' ? '🏭 Ulgurji' : '🏪 Chakana'}
+                </span>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 ['Eshik turi', order.doorType],
@@ -166,6 +183,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
       </div>
+
+      {showReceipt && <ReceiptModal order={order} onClose={() => setShowReceipt(false)} />}
     </div>
   )
 }

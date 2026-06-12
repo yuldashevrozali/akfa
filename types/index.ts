@@ -14,6 +14,8 @@ export type OrderStatus =
 
 export type DeliveryStatus = 'pending' | 'in_transit' | 'delivered' | 'failed'
 
+export type SaleType = 'ulgurji' | 'chakana'
+
 export type PaymentMethod = 'cash' | 'card' | 'bank_transfer'
 
 export type PaymentType = 'advance' | 'partial' | 'full'
@@ -47,6 +49,7 @@ export interface IOrder {
   _id: Types.ObjectId
   orderNumber: string
   customer: Types.ObjectId | ICustomer
+  saleType: SaleType
   doorType: string
   width: number
   height: number

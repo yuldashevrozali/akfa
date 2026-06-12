@@ -57,8 +57,8 @@ export default function DashboardPage() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
-        <StatsCard title="Jami buyurtmalar" value={stats?.totalOrders ?? 0} icon="📋" color="blue" />
-        <StatsCard title="Yangi buyurtmalar" value={stats?.newOrders ?? 0} icon="🆕" color="green" />
+        <StatsCard title="Jami savdolar" value={stats?.totalOrders ?? 0} icon="🛒" color="blue" />
+        <StatsCard title="Yangi savdolar" value={stats?.newOrders ?? 0} icon="🆕" color="green" />
         <StatsCard title="Ishlab chiqarishda" value={stats?.inProductionOrders ?? 0} icon="🏭" color="orange" />
         <StatsCard title="Tayyor" value={stats?.readyOrders ?? 0} icon="✅" color="purple" />
         <StatsCard
@@ -106,7 +106,7 @@ export default function DashboardPage() {
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-100">
-          <h2 className="font-semibold text-gray-900">So&apos;nggi buyurtmalar</h2>
+          <h2 className="font-semibold text-gray-900">So&apos;nggi savdolar</h2>
           <Link href="/orders" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
             Barchasini ko&apos;rish →
           </Link>
