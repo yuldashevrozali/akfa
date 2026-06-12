@@ -88,20 +88,20 @@ export default function OrdersPage() {
         </button>
       </Header>
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-5">
+      <div className="flex flex-col gap-3 mb-5">
         <input
           type="text"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1) }}
           placeholder="Qidiruv (raqam, eshik turi)..."
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
           {STATUS_FILTERS.map((f) => (
             <button
               key={f.value}
               onClick={() => { setStatusFilter(f.value); setPage(1) }}
-              className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+              className={`shrink-0 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                 statusFilter === f.value
                   ? 'bg-blue-600 text-white'
                   : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -117,7 +117,8 @@ export default function OrdersPage() {
         <LoadingSpinner />
       ) : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop jadval */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
@@ -178,6 +179,40 @@ export default function OrdersPage() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile kartalar */}
+          <div className="sm:hidden divide-y divide-gray-100">
+            {orders.length === 0 ? (
+              <p className="text-center py-12 text-gray-400 text-sm">Buyurtmalar topilmadi</p>
+            ) : orders.map((order) => {
+              const isOverdue = new Date(order.deadline) < new Date() && !['completed', 'delivered'].includes(order.status)
+              return (
+                <div key={order._id} className="p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <Link href={`/orders/${order._id}`} className="text-blue-600 font-semibold text-sm">
+                      {order.orderNumber}
+                    </Link>
+                    <OrderStatusBadge status={order.status} />
+                  </div>
+                  <p className="text-sm font-medium text-gray-900">{order.customer?.name}</p>
+                  <p className="text-xs text-gray-400 mb-2">{order.customer?.phone}</p>
+                  <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                    <span>{order.doorType} · {order.quantity} dona</span>
+                    <span className={isOverdue ? 'text-red-600 font-medium' : ''}>{formatDate(order.deadline)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">{formatCurrency(order.totalPrice)}</span>
+                    <span className={`text-sm font-medium ${order.remainingDebt > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      Qarz: {formatCurrency(order.remainingDebt)}
+                    </span>
+                  </div>
+                  {order.assignedMaster && (
+                    <p className="text-xs text-gray-500 mt-1">Usta: {order.assignedMaster.name}</p>
+                  )}
+                </div>
+              )
+            })}
           </div>
 
           {total > 15 && (

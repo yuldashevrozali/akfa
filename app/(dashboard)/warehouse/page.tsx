@@ -117,52 +117,91 @@ export default function WarehousePage() {
 
       {loading ? <LoadingSpinner /> : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Material</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Kategoriya</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Miqdor</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Min.</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Narx</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Yetkazuvchi</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Yangilangan</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {items.length === 0 ? (
-                <tr><td colSpan={8} className="text-center py-12 text-gray-400 text-sm">Materiallar topilmadi</td></tr>
-              ) : items.map((item) => {
-                const isLow = item.quantity <= item.minimumStock
-                return (
-                  <tr key={item._id} className={`hover:bg-gray-50 ${isLow ? 'bg-yellow-50/50' : ''}`}>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        {isLow && <span className="text-yellow-500 text-xs">⚠</span>}
-                        <span className="text-sm font-medium text-gray-900">{item.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{item.category}</td>
-                    <td className="px-4 py-3">
+          {/* Desktop jadval */}
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Material</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Kategoriya</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Miqdor</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Min.</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Narx</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Yetkazuvchi</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Yangilangan</th>
+                  <th className="px-4 py-3"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {items.length === 0 ? (
+                  <tr><td colSpan={8} className="text-center py-12 text-gray-400 text-sm">Materiallar topilmadi</td></tr>
+                ) : items.map((item) => {
+                  const isLow = item.quantity <= item.minimumStock
+                  return (
+                    <tr key={item._id} className={`hover:bg-gray-50 ${isLow ? 'bg-yellow-50/50' : ''}`}>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          {isLow && <span className="text-yellow-500 text-xs">⚠</span>}
+                          <span className="text-sm font-medium text-gray-900">{item.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-600">{item.category}</td>
+                      <td className="px-4 py-3">
+                        <span className={`text-sm font-medium ${isLow ? 'text-red-600' : 'text-gray-900'}`}>
+                          {item.quantity} {item.unit}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-500">{item.minimumStock} {item.unit}</td>
+                      <td className="px-4 py-3 text-sm text-gray-700">{formatCurrency(item.purchasePrice)}</td>
+                      <td className="px-4 py-3 text-sm text-gray-600">{item.supplier?.name ?? '-'}</td>
+                      <td className="px-4 py-3 text-sm text-gray-500">{formatDate(item.lastUpdated)}</td>
+                      <td className="px-4 py-3">
+                        <button onClick={() => openEditModal(item)} className="text-xs text-blue-600 hover:underline">
+                          Tahrirlash
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile kartalar */}
+          <div className="sm:hidden divide-y divide-gray-100">
+            {items.length === 0 ? (
+              <p className="text-center py-12 text-gray-400 text-sm">Materiallar topilmadi</p>
+            ) : items.map((item) => {
+              const isLow = item.quantity <= item.minimumStock
+              return (
+                <div key={item._id} className={`p-4 ${isLow ? 'bg-yellow-50/50' : ''}`}>
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-1">
+                      {isLow && <span className="text-yellow-500 text-sm">⚠</span>}
+                      <span className="text-sm font-medium text-gray-900">{item.name}</span>
+                    </div>
+                    <button onClick={() => openEditModal(item)}
+                      className="text-xs text-blue-600 border border-blue-200 rounded-lg px-2 py-1">
+                      Tahrirlash
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 mb-2">{item.category}</p>
+                  <div className="flex items-center justify-between">
+                    <div>
                       <span className={`text-sm font-medium ${isLow ? 'text-red-600' : 'text-gray-900'}`}>
                         {item.quantity} {item.unit}
                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-500">{item.minimumStock} {item.unit}</td>
-                    <td className="px-4 py-3 text-sm text-gray-700">{formatCurrency(item.purchasePrice)}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{item.supplier?.name ?? '-'}</td>
-                    <td className="px-4 py-3 text-sm text-gray-500">{formatDate(item.lastUpdated)}</td>
-                    <td className="px-4 py-3">
-                      <button onClick={() => openEditModal(item)} className="text-xs text-blue-600 hover:underline">
-                        Tahrirlash
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                      <span className="text-xs text-gray-400 ml-1">(min: {item.minimumStock})</span>
+                    </div>
+                    <span className="text-sm text-gray-700">{formatCurrency(item.purchasePrice)}</span>
+                  </div>
+                  {item.supplier?.name && (
+                    <p className="text-xs text-gray-500 mt-1">Yetkazuvchi: {item.supplier.name}</p>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
       )}
 

@@ -94,7 +94,8 @@ export default function CustomersPage() {
 
       {loading ? <LoadingSpinner /> : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop jadval */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
@@ -103,7 +104,7 @@ export default function CustomersPage() {
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Manzil</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Buyurtmalar</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Qarz</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Qo'shilgan</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Qo&apos;shilgan</th>
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
@@ -134,6 +135,33 @@ export default function CustomersPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile kartalar */}
+          <div className="sm:hidden divide-y divide-gray-100">
+            {customers.length === 0 ? (
+              <p className="text-center py-12 text-gray-400 text-sm">Mijozlar topilmadi</p>
+            ) : customers.map((c) => (
+              <div key={c._id} className="p-4">
+                <div className="flex items-center justify-between mb-1">
+                  <Link href={`/customers/${c._id}`} className="text-blue-600 font-semibold text-sm">
+                    {c.name}
+                  </Link>
+                  <button onClick={() => openEditModal(c)}
+                    className="text-xs text-blue-600 border border-blue-200 rounded-lg px-2 py-1">
+                    Tahrirlash
+                  </button>
+                </div>
+                <p className="text-sm text-gray-700">{c.phone}</p>
+                {c.address && <p className="text-xs text-gray-500 mt-0.5">{c.address}</p>}
+                <div className="flex items-center justify-between mt-2">
+                  <span className="text-xs text-gray-500">{c.totalOrders} ta buyurtma · {formatDate(c.createdAt)}</span>
+                  <span className={`text-sm font-medium ${c.totalDebt > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                    {formatCurrency(c.totalDebt)}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

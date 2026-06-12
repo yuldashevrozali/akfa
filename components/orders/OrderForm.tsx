@@ -190,7 +190,7 @@ export default function OrderForm({ onSubmit, onCancel, initialData, loading }: 
         <div className="flex justify-between text-sm border-t pt-2">
           <span className="text-gray-600">Qolgan qarz:</span>
           <span className={`font-bold ${remainingDebt > 0 ? 'text-red-600' : 'text-green-600'}`}>
-            {remainingDebt.toLocaleString('uz-UZ')} UZS
+            {remainingDebt.toLocaleString('uz-UZ')} UZs
           </span>
         </div>
       </div>

@@ -43,20 +43,22 @@ export default function ReportsPage() {
     <div>
       <Header title="Hisobotlar" subtitle="Moliyaviy tahlil va statistika" />
 
-      <div className="flex flex-wrap gap-3 mb-6 bg-white p-4 rounded-2xl border border-gray-100">
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Dan</label>
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Gacha</label>
-          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-6 bg-white p-4 rounded-2xl border border-gray-100">
+        <div className="flex gap-3 flex-wrap">
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Dan</label>
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Gacha</label>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
         </div>
         <div className="flex items-end">
           <button onClick={fetchReport}
-            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700">
+            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700">
             Ko&apos;rish
           </button>
         </div>

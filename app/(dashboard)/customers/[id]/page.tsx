@@ -97,43 +97,68 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
 
         <div className="lg:col-span-2">
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <h2 className="font-semibold text-gray-900">Buyurtmalar</h2>
               <Link href={`/orders?customer=${id}`}
                 className="text-sm text-blue-600 hover:text-blue-700">Barchasini ko&apos;rish</Link>
             </div>
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-50 bg-gray-50">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Raqam</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Turi</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Narx</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Qarz</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {orders.length === 0 ? (
-                  <tr><td colSpan={5} className="text-center py-8 text-gray-400 text-sm">Buyurtmalar yo&apos;q</td></tr>
-                ) : orders.map((o) => (
-                  <tr key={o._id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
-                      <Link href={`/orders/${o._id}`} className="text-blue-600 hover:underline text-sm font-medium">
-                        {o.orderNumber}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">{o.doorType}</td>
-                    <td className="px-4 py-3"><OrderStatusBadge status={o.status} /></td>
-                    <td className="px-4 py-3 text-sm text-gray-700">{formatCurrency(o.totalPrice)}</td>
-                    <td className="px-4 py-3 text-sm">
-                      <span className={o.remainingDebt > 0 ? 'text-red-600 font-medium' : 'text-green-600'}>
-                        {formatCurrency(o.remainingDebt)}
-                      </span>
-                    </td>
+            {/* Desktop jadval */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-50 bg-gray-50">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Raqam</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Turi</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Narx</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Qarz</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {orders.length === 0 ? (
+                    <tr><td colSpan={5} className="text-center py-8 text-gray-400 text-sm">Buyurtmalar yo&apos;q</td></tr>
+                  ) : orders.map((o) => (
+                    <tr key={o._id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3">
+                        <Link href={`/orders/${o._id}`} className="text-blue-600 hover:underline text-sm font-medium">
+                          {o.orderNumber}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700">{o.doorType}</td>
+                      <td className="px-4 py-3"><OrderStatusBadge status={o.status} /></td>
+                      <td className="px-4 py-3 text-sm text-gray-700">{formatCurrency(o.totalPrice)}</td>
+                      <td className="px-4 py-3 text-sm">
+                        <span className={o.remainingDebt > 0 ? 'text-red-600 font-medium' : 'text-green-600'}>
+                          {formatCurrency(o.remainingDebt)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {/* Mobile kartalar */}
+            <div className="sm:hidden divide-y divide-gray-100">
+              {orders.length === 0 ? (
+                <p className="text-center py-8 text-gray-400 text-sm">Buyurtmalar yo&apos;q</p>
+              ) : orders.map((o) => (
+                <div key={o._id} className="p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <Link href={`/orders/${o._id}`} className="text-blue-600 font-semibold text-sm">
+                      {o.orderNumber}
+                    </Link>
+                    <OrderStatusBadge status={o.status} />
+                  </div>
+                  <p className="text-sm text-gray-700 mb-2">{o.doorType}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-700">{formatCurrency(o.totalPrice)}</span>
+                    <span className={`text-sm font-medium ${o.remainingDebt > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      Qarz: {formatCurrency(o.remainingDebt)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

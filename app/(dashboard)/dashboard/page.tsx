@@ -105,13 +105,15 @@ export default function DashboardPage() {
       )}
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-100">
           <h2 className="font-semibold text-gray-900">So&apos;nggi buyurtmalar</h2>
           <Link href="/orders" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
             Barchasini ko&apos;rish →
           </Link>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Desktop jadval */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-50 bg-gray-50">
@@ -155,6 +157,34 @@ export default function DashboardPage() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile kartalar */}
+        <div className="sm:hidden divide-y divide-gray-100">
+          {data?.recentOrders.map((order) => (
+            <div key={order._id} className="p-4">
+              <div className="flex items-center justify-between mb-1">
+                <Link href={`/orders/${order._id}`} className="text-blue-600 font-semibold text-sm">
+                  {order.orderNumber}
+                </Link>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getOrderStatusColor(order.status)}`}>
+                  {getOrderStatusLabel(order.status)}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-gray-900">{order.customer?.name}</p>
+              <p className="text-xs text-gray-400 mb-2">{order.customer?.phone}</p>
+              <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                <span>{order.doorType}</span>
+                <span>{formatDate(order.deadline)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-700">{formatCurrency(order.totalPrice)}</span>
+                <span className={`text-sm font-medium ${order.remainingDebt > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  Qarz: {formatCurrency(order.remainingDebt)}
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

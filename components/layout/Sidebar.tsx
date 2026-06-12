@@ -27,9 +27,10 @@ const navItems: NavItem[] = [
 interface SidebarProps {
   userRole: UserRole
   userName: string
+  onClose?: () => void
 }
 
-export default function Sidebar({ userRole, userName }: SidebarProps) {
+export default function Sidebar({ userRole, userName, onClose }: SidebarProps) {
   const pathname = usePathname()
 
   const filteredItems = navItems.filter(
@@ -40,13 +41,22 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
     <div className="w-64 bg-gray-900 min-h-screen flex flex-col">
       <div className="p-6 border-b border-gray-700">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center shrink-0">
             <span className="text-white font-bold text-lg">A</span>
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <h1 className="text-white font-bold text-lg leading-tight">AKFA CRM</h1>
             <p className="text-gray-400 text-xs">Eshik Ishlab Chiqarish</p>
           </div>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+              aria-label="Yopish"
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
 
@@ -57,6 +67,7 @@ export default function Sidebar({ userRole, userName }: SidebarProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onClose}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 isActive
                   ? 'bg-blue-600 text-white'

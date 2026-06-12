@@ -93,7 +93,8 @@ export default function PaymentsPage() {
 
       {loading ? <LoadingSpinner /> : (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop jadval */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
@@ -133,6 +134,32 @@ export default function PaymentsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile kartalar */}
+          <div className="sm:hidden divide-y divide-gray-100">
+            {payments.length === 0 ? (
+              <p className="text-center py-12 text-gray-400 text-sm">To&apos;lovlar topilmadi</p>
+            ) : payments.map((p) => (
+              <div key={p._id} className="p-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-sm font-medium text-blue-600">{p.order?.orderNumber}</span>
+                  <span className="text-base font-bold text-green-600">{formatCurrency(p.amount)}</span>
+                </div>
+                <p className="text-sm font-medium text-gray-900">{p.customer?.name}</p>
+                <p className="text-xs text-gray-400 mb-2">{p.customer?.phone}</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full text-xs">
+                    {METHOD_LABELS[p.method] ?? p.method}
+                  </span>
+                  <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs">
+                    {TYPE_LABELS[p.type] ?? p.type}
+                  </span>
+                  <span className="text-xs text-gray-500">{formatDateTime(p.date)}</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">Qabul: {p.receivedBy?.name}</p>
+              </div>
+            ))}
           </div>
         </div>
       )}
