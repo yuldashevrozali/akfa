@@ -1,0 +1,206 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+import Header from '@/components/layout/Header'
+import Modal from '@/components/shared/Modal'
+import OrderForm from '@/components/orders/OrderForm'
+import { OrderStatusBadge } from '@/components/shared/Badge'
+import { formatCurrency, formatDate } from '@/lib/utils'
+import Link from 'next/link'
+import LoadingSpinner from '@/components/shared/LoadingSpinner'
+
+const STATUS_FILTERS = [
+  { value: '', label: 'Barchasi' },
+  { value: 'new', label: 'Yangi' },
+  { value: 'measured', label: "O'lchov" },
+  { value: 'in_production', label: 'Ishlab chiqarish' },
+  { value: 'painting', label: "Bo'yoq" },
+  { value: 'ready', label: 'Tayyor' },
+  { value: 'delivered', label: 'Yetkazildi' },
+  { value: 'completed', label: 'Yakunlandi' },
+]
+
+interface Order {
+  _id: string
+  orderNumber: string
+  customer: { name: string; phone: string }
+  doorType: string
+  quantity: number
+  status: string
+  totalPrice: number
+  remainingDebt: number
+  deadline: string
+  assignedMaster?: { name: string }
+}
+
+export default function OrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([])
+  const [loading, setLoading] = useState(true)
+  const [showModal, setShowModal] = useState(false)
+  const [formLoading, setFormLoading] = useState(false)
+  const [statusFilter, setStatusFilter] = useState('')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+
+  const fetchOrders = useCallback(async () => {
+    setLoading(true)
+    const params = new URLSearchParams({ page: String(page), limit: '15' })
+    if (statusFilter) params.set('status', statusFilter)
+    if (search) params.set('search', search)
+
+    const res = await fetch(`/api/orders?${params}`).then((r) => r.json())
+    if (res.success) {
+      setOrders(res.data)
+      setTotal(res.pagination.total)
+    }
+    setLoading(false)
+  }, [page, statusFilter, search])
+
+  useEffect(() => { fetchOrders() }, [fetchOrders])
+
+  async function handleCreateOrder(data: Parameters<React.ComponentProps<typeof OrderForm>['onSubmit']>[0]) {
+    setFormLoading(true)
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }).then((r) => r.json())
+
+      if (res.success) {
+        setShowModal(false)
+        fetchOrders()
+      }
+    } finally {
+      setFormLoading(false)
+    }
+  }
+
+  return (
+    <div>
+      <Header title="Buyurtmalar" subtitle={`Jami: ${total} ta`}>
+        <button
+          onClick={() => setShowModal(true)}
+          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 transition-colors"
+        >
+          + Yangi buyurtma
+        </button>
+      </Header>
+
+      <div className="flex flex-col sm:flex-row gap-3 mb-5">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+          placeholder="Qidiruv (raqam, eshik turi)..."
+          className="flex-1 px-4 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <div className="flex gap-2 flex-wrap">
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f.value}
+              onClick={() => { setStatusFilter(f.value); setPage(1) }}
+              className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                statusFilter === f.value
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Raqam</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Mijoz</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Eshik turi</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Narx</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Qarz</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Muddat</th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Usta</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="text-center py-12 text-gray-400 text-sm">
+                      Buyurtmalar topilmadi
+                    </td>
+                  </tr>
+                ) : (
+                  orders.map((order) => (
+                    <tr key={order._id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-4 py-3">
+                        <Link href={`/orders/${order._id}`} className="text-blue-600 hover:underline font-medium text-sm">
+                          {order.orderNumber}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">{order.customer?.name}</p>
+                          <p className="text-xs text-gray-400">{order.customer?.phone}</p>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-sm text-gray-700">{order.doorType}</p>
+                        <p className="text-xs text-gray-400">{order.quantity} dona</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <OrderStatusBadge status={order.status} />
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700">{formatCurrency(order.totalPrice)}</td>
+                      <td className="px-4 py-3 text-sm">
+                        <span className={order.remainingDebt > 0 ? 'text-red-600 font-medium' : 'text-green-600'}>
+                          {formatCurrency(order.remainingDebt)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-600">
+                        <span className={new Date(order.deadline) < new Date() && !['completed', 'delivered'].includes(order.status) ? 'text-red-600 font-medium' : ''}>
+                          {formatDate(order.deadline)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-600">
+                        {order.assignedMaster?.name ?? '-'}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {total > 15 && (
+            <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100">
+              <p className="text-sm text-gray-500">{(page - 1) * 15 + 1}-{Math.min(page * 15, total)} / {total}</p>
+              <div className="flex gap-2">
+                <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+                  className="px-3 py-1 border rounded-lg text-sm disabled:opacity-40 hover:bg-gray-50">← Oldingi</button>
+                <button onClick={() => setPage((p) => p + 1)} disabled={page * 15 >= total}
+                  className="px-3 py-1 border rounded-lg text-sm disabled:opacity-40 hover:bg-gray-50">Keyingi →</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Yangi buyurtma" size="xl">
+        <OrderForm
+          onSubmit={handleCreateOrder}
+          onCancel={() => setShowModal(false)}
+          loading={formLoading}
+        />
+      </Modal>
+    </div>
+  )
+}
